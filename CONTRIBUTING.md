@@ -20,3 +20,12 @@ Please leave out anything personal: your profile file, your company's name if it
 - Line endings are LF. The repository's `.gitattributes` enforces that on commit.
 
 By contributing you agree your contribution is licensed under the Apache License 2.0, the same as the rest of this repository.
+
+## Add a routine to the menu
+
+1. Add an entry to `kit/catalog.json`. The menu prints from that file.
+2. If it ships in the package, add `kit/skills/<id>/SKILL.md` and register its rules in `ROUTINES`, `ROUTINE_INPUT`, `FIELDS` and `DEFAULTS` in `kit/scripts/routines.py`. If it installs from somewhere else, set `bundled` to false and give `install` and `guide`.
+3. Add made-up rows to `kit/fixtures/` and a test in `tests/test_routines.py` that names the decision each row should get.
+4. Run `python -m pytest -q tests` and `python tools/build_kit.py`.
+
+A routine must say what it could not judge instead of guessing, and must never send a message or change a system by itself.

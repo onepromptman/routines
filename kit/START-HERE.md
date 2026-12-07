@@ -1,0 +1,46 @@
+# Start here
+
+This package holds a menu of scheduled recruiting routines and the setup for each one.
+
+## In Claude (desktop app)
+
+1. Go to **Customize > Plugins > Add > Upload plugin** and pick `OnePromptMan-routines.zip` as downloaded.
+2. Start a Cowork task in a new, empty folder.
+3. Type `show the routines menu`.
+
+## In ChatGPT Dot, or any assistant with a computer
+
+Attach `OnePromptMan-routines.zip` and paste this:
+
+```text
+Unzip the attached OnePromptMan routines package on your computer and read
+START-HERE.md and skills/routines/SKILL.md inside it. Check that Python 3.10
+or later is available. Then run scripts/routines.py menu and show me the menu
+exactly as it prints. Wait for me to pick.
+
+For what I pick, follow skills/routines/SKILL.md step by step: offer the demo
+on made-up data, then ask me the setup questions one at a time, show me the
+settings before saving them, and run once so I can check the result. Show me
+a schedule plan and wait for my yes before saving any schedule.
+
+Never send a message or change anything in my ATS. Keep candidate data in
+the workspace folder. If something is missing or blocked, name it and stop.
+```
+
+## What you get
+
+Run `python3 scripts/routines.py menu` to see the current list. Three routines ship in this
+package and read an export from your applicant tracking system (ATS):
+
+- **Follow-Up Queue.** Who is waiting, on whom, and what to do about it today.
+- **Scorecard Chaser.** Which interview feedback is missing and which debriefs are at risk.
+- **Offer Watch.** Offers stuck, unanswered, about to expire, or accepted and gone quiet.
+
+Talent Alpha and Build Radar are on the menu too. They install from their own kit; the menu
+says where.
+
+## What it does not do
+
+It does not send messages, change your ATS, or decide who gets hired. It ranks follow-ups by
+fixed rules you set, and a person acts on each one. All three ATS routines have been tested on
+made-up data only.

@@ -1,0 +1,26 @@
+{
+  "organization": "Alder Pattern Labs (fictional)",
+  "demo_now": "2026-12-07T09:00",
+  "inputs": {
+    "applications": {"path": "inbox/applications.csv", "columns": {
+      "application_id": "Application ID", "candidate": "Candidate Name", "job": "Job",
+      "stage": "Current Stage", "stage_entered_at": "Stage Entered", "last_activity_at": "Last Activity",
+      "status": "Status", "recruiter": "Recruiter", "hiring_manager": "Hiring Manager"}},
+    "interviews": {"path": "inbox/interviews.csv", "columns": {
+      "interview_id": "Interview ID", "candidate": "Candidate Name", "job": "Job",
+      "interviewer": "Interviewer", "interview_at": "Interview Time",
+      "scorecard_submitted_at": "Scorecard Submitted", "debrief_at": "Debrief Time", "status": "Status"}},
+    "offers": {"path": "inbox/offers.csv", "columns": {
+      "offer_id": "Offer ID", "candidate": "Candidate Name", "job": "Job", "status": "Offer Status",
+      "created_at": "Created", "sent_at": "Sent", "expires_at": "Expires", "approver": "Approver",
+      "start_date": "Start Date", "last_touch_at": "Last Contacted", "recruiter": "Recruiter"}}
+  },
+  "stages": {
+    "Application Review": {"owner": "recruiter", "sla_days": 3, "order": 1},
+    "Recruiter Screen": {"owner": "recruiter", "sla_days": 3, "order": 2},
+    "Hiring Manager Review": {"owner": "hiring_manager", "sla_days": 3, "order": 3},
+    "Take-Home Sent": {"owner": "candidate", "sla_days": 5, "order": 4},
+    "Scheduling": {"owner": "candidate", "sla_days": 3, "order": 5},
+    "Onsite": {"owner": "hiring_manager", "sla_days": 5, "order": 6}
+  }
+}

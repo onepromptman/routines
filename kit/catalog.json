@@ -1,0 +1,71 @@
+{
+  "catalog_version": 1,
+  "kit_version": "0.3.0",
+  "routines": [
+    {
+      "id": "follow-up-queue",
+      "name": "Follow-Up Queue",
+      "group": "ATS follow-up",
+      "one_line": "Who is waiting, on whom, and what to do about it today.",
+      "decision": "Nudge the candidate, chase the hiring manager, make your own move, or close out.",
+      "cadence": "Weekday mornings",
+      "needs": ["An applications export from your ATS (CSV)"],
+      "inputs": ["applications"],
+      "status": "New. Tested on synthetic data only.",
+      "bundled": true,
+      "skill": "follow-up-queue"
+    },
+    {
+      "id": "scorecard-chaser",
+      "name": "Scorecard Chaser",
+      "group": "ATS follow-up",
+      "one_line": "Which interview feedback is missing, who owes it, and which debriefs are at risk.",
+      "decision": "Chase an interviewer now, wait, or move the debrief.",
+      "cadence": "Weekday mornings, or before debriefs",
+      "needs": ["An interviews export with scorecard submission times (CSV)"],
+      "inputs": ["interviews"],
+      "status": "New. Tested on synthetic data only.",
+      "bundled": true,
+      "skill": "scorecard-chaser"
+    },
+    {
+      "id": "offer-watch",
+      "name": "Offer Watch",
+      "group": "ATS follow-up",
+      "one_line": "Offers stuck in approval, sent without an answer, about to expire, or accepted and gone quiet.",
+      "decision": "Chase the approver, call the candidate, or send a keep-warm note before the start date.",
+      "cadence": "Weekday mornings",
+      "needs": ["An offers export from your ATS (CSV)"],
+      "inputs": ["offers"],
+      "status": "New. Tested on synthetic data only.",
+      "bundled": true,
+      "skill": "offer-watch"
+    },
+    {
+      "id": "talent-alpha",
+      "name": "Talent Alpha",
+      "group": "Market signals",
+      "one_line": "A ranked card of companies with fresh layoff or funding news for a role you hire for.",
+      "decision": "Which companies to source from first.",
+      "cadence": "Daily",
+      "needs": ["Web search"],
+      "status": "Released in kit v0.2.0. Passed setup and one scheduled follow-up on Dot.",
+      "bundled": false,
+      "install": "schedule/setup-dot.py (Dot) or the talent-alpha plugin ZIP in the v0.2.0 kit (Claude)",
+      "guide": "schedule/chatgpt-dot.md"
+    },
+    {
+      "id": "build-radar",
+      "name": "Build Radar",
+      "group": "Market signals",
+      "one_line": "A short weekly briefing on what AI builders shipped, with one thing to try.",
+      "decision": "What your team should try this week.",
+      "cadence": "Weekly",
+      "needs": ["Access to the feeds you pick"],
+      "status": "Released in kit v0.2.0. Passed setup and one scheduled follow-up on Dot.",
+      "bundled": false,
+      "install": "schedule/setup-dot.py (Dot) or the build-radar plugin ZIP in the v0.2.0 kit (Claude)",
+      "guide": "schedule/chatgpt-dot.md"
+    }
+  ]
+}

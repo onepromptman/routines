@@ -18,6 +18,18 @@ The sourcing-platform handoff ships with the next Talent Alpha kit.
 - The installer checks required kit files when reusing an install and handles overlapping setup calls.
 - Scheduled checks report blocked sources and partial outputs. Claude desktop recipes describe the permissions each routine needs.
 
+## [Unreleased]
+
+### Added
+
+- `kit/`: one package with a menu. `show the routines menu` lists every routine from `kit/catalog.json` and walks through setup, a first run and a schedule plan.
+- Three ATS follow-up routines, tested on made-up data only: Follow-Up Queue, Scorecard Chaser and Offer Watch. One standard-library script applies fixed rules to an ATS export and keeps a history between runs.
+- `schedule/ats-follow-up.md`, `tools/build_kit.py`, tests and a CI check.
+
+### Unchanged
+
+- Talent Alpha and Build Radar still install from the v0.2.0 kit and `schedule/setup-dot.py`. The menu lists them and points there.
+
 ## [0.2.0] - 2026-11-11
 
 ### Added

@@ -34,6 +34,22 @@ Confirm the team, criteria, and first result before scheduling. When the work ch
 
 </div>
 
+## New: one package with a menu
+
+**In prep. Tested on made-up data only.** Upload one package, type `show the routines menu`, pick what you want, and it walks you through setup, a first run and a schedule. [Start here](kit/START-HERE.md).
+
+Three routines ship in it. Each reads an export from your applicant tracking system (ATS) and tells you who to follow up with today and why.
+
+| | **Follow-Up Queue** | **Scorecard Chaser** | **Offer Watch** |
+|---|---|---|---|
+| **It reads** | Your applications export | Your interviews export | Your offers export |
+| **It decides** | Nudge the candidate, chase the hiring manager, make your own move, or close out | Chase an interviewer now, wait, or move the debrief | Chase the approver, call the candidate, or send a keep-warm note |
+| **It never** | Counts a missing date as on track | Calls a debrief ready with unknown feedback | Puts offer terms in a draft |
+
+The ranking comes from fixed rules and the timings you set, so the same export gives the same list. It remembers what it already showed you, and items leave the list when the next export shows they moved on. Nothing is sent and nothing in your ATS is changed.
+
+The package is not on the Releases page yet. To build it, run `python tools/build_kit.py`. The [schedule guide](schedule/ats-follow-up.md) covers the one thing a schedule needs: a fresh export before each run.
+
 ## Why these exist
 
 I scaled a startup's talent team from the back foot, always fighting for the best people. You learn to use every advantage you can find. Knowing about a layoff or a big shift in talent isn't enough. You need to know first. That's why I built Talent Alpha.

@@ -1,0 +1,9 @@
+{
+  "name": "onepromptman-routines",
+  "version": "0.3.0",
+  "description": "One package, one menu. Say \"show the routines menu\" to pick a scheduled recruiting routine and get walked through setup. Ships three ATS follow-up routines (Follow-Up Queue, Scorecard Chaser, Offer Watch) that read an ATS export and tell a recruiter who to follow up with today and why. Nothing is sent; a person acts on every item.",
+  "author": { "name": "OnePromptMan" },
+  "homepage": "https://github.com/onepromptman/routines",
+  "license": "Apache-2.0",
+  "keywords": ["recruiting", "ats", "follow-up", "scheduled", "routines"]
+}

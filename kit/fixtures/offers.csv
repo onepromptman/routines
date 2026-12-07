@@ -1,0 +1,10 @@
+Offer ID,Candidate Name,Job,Offer Status,Created,Sent,Expires,Approver,Start Date,Last Contacted,Recruiter
+O-3001,Aya Nakamura,Senior Backend Engineer,Pending Approval,2026-12-01,,,Helen Voss,,,Dana Ruiz
+O-3002,Dmitri Sokolov,Product Designer,Pending Approval,2026-12-06,,,Helen Voss,,,Dana Ruiz
+O-3003,Camille Roux,Senior Backend Engineer,Sent,2026-11-28,2026-12-01,2026-12-08,,,,Dana Ruiz
+O-3004,Theo Baptiste,Product Designer,Sent,2026-11-30,2026-12-02,2026-12-16,,,,Dana Ruiz
+O-3005,Wanjiru Kimani,Senior Backend Engineer,Sent,2026-12-04,2026-12-06,2026-12-20,,,,Dana Ruiz
+O-3006,Elias Brandt,Product Designer,Accepted,2026-11-10,2026-11-12,,,2026-12-12,2026-11-20,Dana Ruiz
+O-3007,Rosa Delgado,Senior Backend Engineer,Accepted,2026-11-15,2026-11-18,,,2027-01-11,2026-12-03,Dana Ruiz
+O-3008,Kofi Mensah,Product Designer,Declined,2026-11-05,2026-11-07,,,,,Dana Ruiz
+O-3009,Yara Haddad,Senior Backend Engineer,On Hold,2026-11-25,,,,,,Dana Ruiz
