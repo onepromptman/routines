@@ -28,6 +28,8 @@ The sourcing-platform handoff ships with the next Talent Alpha kit.
 - Whole kits in the package. `tools/build_kit.py` unpacks each kit unchanged under `kits/<id>/`, writes one thin skill per kit skill that points into it, copies its agents as `<id>-<agent>`, and records every file's SHA-256 in `kit-lock.json`. `routines.py doctor` checks them.
 - Talent Alpha 1.5.0 and Build Radar 2.0.0 are packaged from the v0.2.0 release ZIP. Not yet run from this package.
 - `--add <repository>` packages any repository that has a `ROUTINE.json` at its root, without writing anything about it to this repository.
+- Req Health, a fourth built-in routine: one decision per role, weekly, from the same applications export as the Follow-Up Queue. Tested on made-up data only.
+- `kit/README.md` and an icon, so the package passes `claude plugin validate` for the directory.
 - A folder trigger: `routines.py watch` lists files not handled yet, for routines that start from an event. See `schedule/folder-trigger.md`.
 
 ### Unchanged

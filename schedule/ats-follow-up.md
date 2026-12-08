@@ -1,9 +1,9 @@
 # Run the ATS follow-up routines on a schedule
 
 **New. Tested on made-up data only.** No live ATS export, Dot run or schedule has been checked
-for these three routines yet.
+for these four routines yet.
 
-Follow-Up Queue, Scorecard Chaser and Offer Watch read an export from your applicant tracking
+Follow-Up Queue, Scorecard Chaser, Offer Watch and Req Health read an export from your applicant tracking
 system (ATS) and write a ranked list of who to follow up with and why. Set them up from the
 menu first: see [Start here](../kit/START-HERE.md).
 
@@ -20,8 +20,9 @@ Without one of these, a scheduled run repeats yesterday's list.
 
 ## Saved message
 
-Pick weekday mornings in your own time zone. Use one schedule for all three so they do not
-write to the same history at once.
+Pick weekday mornings in your own time zone. Use one schedule for the daily three so they do not
+write to the same history at once. Req Health is weekly: give it its own Monday schedule with
+the same message, naming only `skills/req-health/SKILL.md`.
 
 ```text
 Run the OnePromptMan ATS follow-up routines using the installed package and

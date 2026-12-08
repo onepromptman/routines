@@ -51,6 +51,19 @@
       "schedule_guide": "schedule/ats-follow-up.md"
     },
     {
+      "id": "req-health",
+      "name": "Req Health",
+      "group": "ATS follow-up",
+      "one_line": "One line per role: where it is blocked, thin, stalled or close to a hire.",
+      "decision": "Unblock the hiring manager, clear your backlog, source more, or push to close.",
+      "cadence": "Weekly",
+      "needs": [
+        "The same applications export as the Follow-Up Queue (CSV)"
+      ],
+      "status": "New. Tested on synthetic data only.",
+      "schedule_guide": "schedule/ats-follow-up.md"
+    },
+    {
       "id": "talent-alpha",
       "name": "Talent Alpha",
       "group": "Market signals",

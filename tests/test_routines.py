@@ -10,7 +10,7 @@ import pytest
 REPO = Path(__file__).resolve().parent.parent
 KIT = REPO / "kit"
 CLI = KIT / "scripts" / "routines.py"
-ALL = "follow-up-queue,scorecard-chaser,offer-watch"
+ALL = "follow-up-queue,scorecard-chaser,offer-watch,req-health"
 NOW = "2026-12-07T09:00"
 
 
@@ -54,7 +54,7 @@ def test_catalog_entries_are_complete():
 
 def test_menu_lists_every_routine():
     out = cli("menu").stdout
-    for name in ("Follow-Up Queue", "Scorecard Chaser", "Offer Watch", "Talent Alpha", "Build Radar"):
+    for name in ("Follow-Up Queue", "Scorecard Chaser", "Offer Watch", "Req Health", "Talent Alpha", "Build Radar"):
         assert name in out
     # From a checkout nothing is packaged yet, and the menu says so.
     assert "Talent Alpha (Daily, not in this build)" in out
@@ -64,7 +64,7 @@ def test_inspect_suggests_the_mapping_and_lists_stages():
     report = json.loads(cli("inspect", "--file", KIT / "fixtures/applications.csv").stdout)
     assert report["looks_like"] == "applications"
     assert report["suggested"]["applications"]["required_not_found"] == []
-    assert report["stage_values"]["Recruiter Screen"] == 2
+    assert report["stage_values"]["Recruiter Screen"] == 3
 
 
 def test_follow_up_queue_decisions(demo):
@@ -78,7 +78,7 @@ def test_follow_up_queue_decisions(demo):
     assert got["Caleb Stroud"] == ("Watch", "Due today")
     # Recent candidate activity resets the clock even though the stage is old.
     assert "Noor Haddad" not in got and "Mara Ellison" not in got
-    assert "Emil Varga" not in got and result["counts"]["closed_skipped"] == 1
+    assert "Emil Varga" not in got and result["counts"]["closed_skipped"] == 2
     # A missing date is never counted as on track.
     assert [u["candidate"] for u in result["unknown"]] == ["Bianca Thorne"]
     assert "Portfolio Review" in result["warnings"][0]
@@ -108,6 +108,20 @@ def test_offer_watch_decisions(demo):
     for quiet in ("Dmitri Sokolov", "Wanjiru Kimani", "Rosa Delgado", "Kofi Mensah"):
         assert quiet not in got
     assert [u["candidate"] for u in result["unknown"]] == ["Yara Haddad"]
+
+
+def test_req_health_gives_one_decision_per_role(demo):
+    result = run(demo, "req-health")
+    got = decisions(result)  # keyed by role
+    assert got["Senior Backend Engineer"] == ("Now", "Unblock Priya Shah")
+    assert got["Product Designer"][0] == "Today" and "going quiet" in got["Product Designer"][1]
+    assert got["Data Analyst"] == ("Today", "Thin pipeline: source more")
+    assert got["Support Lead"][0] == "Now" and got["Support Lead"][1].startswith("Stalled")
+    # A role with only closed applications is never called empty-and-urgent.
+    assert got["Office Manager"] == ("Watch", "No active candidates: confirm the role is still open")
+    assert result["counts"]["roles"] == 5 and "cannot show whether a role is open" in result["warnings"][0]
+    # It reads the same export and settings as the Follow-Up Queue, and keeps its own history.
+    assert (demo / "state" / "req-health.json").is_file()
 
 
 def test_history_carries_between_runs_and_done_and_snooze_hide_items(demo):

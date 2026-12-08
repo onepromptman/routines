@@ -38,17 +38,18 @@ Confirm the team, criteria, and first result before scheduling. When the work ch
 
 **In prep. Tested on made-up data only.** Upload one package, type `show the routines menu`, pick what you want, and it walks you through setup, a first run and a schedule. [Start here](kit/START-HERE.md).
 
-Three routines ship in it. Each reads an export from your applicant tracking system (ATS) and tells you who to follow up with today and why.
+Four routines are built in. Each reads an export from your applicant tracking system (ATS) and tells you what needs attention and why.
 
-| | **Follow-Up Queue** | **Scorecard Chaser** | **Offer Watch** |
-|---|---|---|---|
-| **It reads** | Your applications export | Your interviews export | Your offers export |
-| **It decides** | Nudge the candidate, chase the hiring manager, make your own move, or close out | Chase an interviewer now, wait, or move the debrief | Chase the approver, call the candidate, or send a keep-warm note |
-| **It never** | Counts a missing date as on track | Calls a debrief ready with unknown feedback | Puts offer terms in a draft |
+| | **Follow-Up Queue** | **Scorecard Chaser** | **Offer Watch** | **Req Health** |
+|---|---|---|---|---|
+| **It reads** | Your applications export | Your interviews export | Your offers export | The same applications export |
+| **How often** | Weekday mornings | Weekday mornings | Weekday mornings | Weekly |
+| **It decides** | Nudge the candidate, chase the hiring manager, make your own move, or close out | Chase an interviewer now, wait, or move the debrief | Chase the approver, call the candidate, or send a keep-warm note | Per role: unblock the hiring manager, clear your backlog, source more, or push to close |
+| **It never** | Counts a missing date as on track | Calls a debrief ready with unknown feedback | Puts offer terms in a draft | Says a role with no active candidates is open |
 
 The ranking comes from fixed rules and the timings you set, so the same export gives the same list. It remembers what it already showed you, and items leave the list when the next export shows they moved on. Nothing is sent and nothing in your ATS is changed.
 
-Whole kits ride in the same package, unchanged. `python tools/build_kit.py` builds it with Talent Alpha and Build Radar from the v0.2.0 kit, checked against its SHA-256. No kit has been run from this package yet; their own installers still work as before.
+Whole kits ride in the same package, unchanged. `python tools/build_kit.py` builds it with Talent Alpha and Build Radar from the v0.2.0 kit, checked against its SHA-256. In a test session the package loaded as a plugin, the menu ran, and one packaged kit ran its demo with its own checker agent. Talent Alpha and Build Radar have not been run from this package yet; their own installers still work as before.
 
 The package is not on the Releases page yet. The [schedule guide](schedule/ats-follow-up.md) covers the one thing an ATS schedule needs, a fresh export before each run, and the [folder trigger](schedule/folder-trigger.md) covers routines that start when a file lands.
 

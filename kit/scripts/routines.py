@@ -71,13 +71,14 @@ FIELDS = {
     },
 }
 ROUTINE_INPUT = {"follow-up-queue": "applications", "scorecard-chaser": "interviews",
-                 "offer-watch": "offers"}
+                 "offer-watch": "offers", "req-health": "applications"}
 DEFAULTS = {
     "follow_up_queue": {"default_sla_days": 5, "candidate_nudge_days": 3,
                         "candidate_close_days": 10, "escalate_multiple": 2},
     "scorecard_chaser": {"sla_hours": 24, "debrief_risk_hours": 24},
     "offer_watch": {"approval_days": 2, "response_days": 3, "expiry_warning_days": 2,
                     "keep_warm_days": 10},
+    "req_health": {"min_active": 5, "late_stage_min_order": 5, "stall_days": 7, "blocked_share": 0.4},
 }
 CLOSED = re.compile(r"reject|hired|archiv|withdr|declin|closed|cancel", re.I)
 TIERS = ("Now", "Today", "Watch")
@@ -392,9 +393,86 @@ def offer_watch(rows, profile, now):
             "counts": {"offers": len(rows), "on_track": quiet, "closed_skipped": skipped}, "warnings": []}
 
 
+def req_health(rows, profile, now):
+    """One line per role, from the same applications export the Follow-Up Queue reads."""
+    cfg, fq, stages = settings(profile, "req_health"), settings(profile, "follow_up_queue"), profile.get("stages", {})
+    jobs = {}
+    for row in rows:
+        job = jobs.setdefault(row.get("job") or "(no job name)", {
+            "active": 0, "closed": 0, "undated": 0, "late": 0, "escalated": 0, "last_move": None, "hm": "",
+            "over": {"recruiter": 0, "hiring_manager": 0, "candidate": 0}})
+        if CLOSED.search(row.get("status", "")):
+            job["closed"] += 1
+            continue
+        job["active"] += 1
+        job["hm"] = job["hm"] or row.get("hiring_manager", "")
+        entered = parse_dt(row.get("stage_entered_at"))
+        if entered is None:
+            job["undated"] += 1
+            continue
+        stage_cfg = stages.get(row.get("stage", ""), {})
+        owner = (row.get("waiting_on") or stage_cfg.get("owner") or "recruiter").lower().replace(" ", "_")
+        owner = owner if owner in job["over"] else "hiring_manager"
+        sla = int(stage_cfg.get("sla_days", fq["default_sla_days"]))
+        in_stage = (now.date() - entered.date()).days
+        last = parse_dt(row.get("last_activity_at"))
+        idle = (now.date() - last.date()).days if last else in_stage
+        job["last_move"] = in_stage if job["last_move"] is None else min(job["last_move"], in_stage)
+        job["late"] += float(stage_cfg.get("order", 1)) >= cfg["late_stage_min_order"]
+        if (idle >= fq["candidate_nudge_days"]) if owner == "candidate" else (in_stage > sla):
+            job["over"][owner] += 1
+        job["escalated"] += owner != "candidate" and in_stage > sla * fq["escalate_multiple"]
+    items, unknown, healthy = [], [], 0
+    for name, j in sorted(jobs.items()):
+        dated = j["active"] - j["undated"]
+        label = f"{j['active']} active" + (f" · {j['hm']}" if j["hm"] else "")
+        hm = j["hm"] or "the hiring manager"
+
+        def blocked(owner):
+            return j["over"][owner] >= 2 and j["over"][owner] / dated >= cfg["blocked_share"]
+
+        if j["active"] == 0:
+            tier, kind, decision = "Watch", "empty", "No active candidates: confirm the role is still open"
+            reason = f"Every application for this role in the export is closed ({j['closed']})."
+        elif dated == 0:
+            unknown.append({"candidate": name, "job": label, "stage": "",
+                            "why": "No readable stage dates for any active candidate on this role."})
+            continue
+        elif blocked("hiring_manager"):
+            tier, kind, decision = ("Now" if j["escalated"] else "Today"), "hm", f"Unblock {hm}"
+            reason = f"{j['over']['hiring_manager']} of {dated} candidates are past the agreed time with the hiring manager."
+        elif blocked("recruiter"):
+            tier, kind, decision = "Today", "recruiter", "Clear your backlog on this role"
+            reason = f"{j['over']['recruiter']} of {dated} candidates are past the agreed time with you."
+        elif blocked("candidate"):
+            tier, kind, decision = "Today", "candidate", "Candidates are going quiet: nudge them, or shorten the step"
+            reason = f"{j['over']['candidate']} of {dated} candidates have not responded in {days(fq['candidate_nudge_days'])} or more."
+        elif j["last_move"] >= cfg["stall_days"]:
+            tier, kind, decision = "Now", "stalled", f"Stalled: move one candidate, or reset the role with {hm}"
+            reason = f"No candidate has changed stage in {days(j['last_move'])}."
+        elif not j["late"] and j["active"] < cfg["min_active"]:
+            tier, kind, decision = "Today", "thin", "Thin pipeline: source more"
+            reason = f"{j['active']} active and none in a late stage; the floor is {cfg['min_active']}."
+        elif j["late"]:
+            tier, kind, decision = "Watch", "closing", "Close it out: push the late-stage candidates to a decision"
+            reason = f"{int(j['late'])} in a late stage and nothing is blocked."
+        else:
+            healthy += 1
+            continue
+        facts = {"active": j["active"], "closed": j["closed"], "late_stage": int(j["late"]), "undated": j["undated"],
+                 "past_agreed_time": j["over"], "days_since_last_stage_change": j["last_move"]}
+        score = sum(j["over"].values()) / max(dated, 1) + j["escalated"] + (j["last_move"] or 0) / 100
+        items.append(item(f"{name}|{kind}", tier, decision, reason, name, label, kind, score, facts))
+    return {"items": items, "unknown": unknown,
+            "counts": {"roles": len(jobs), "healthy": healthy,
+                       "active_candidates": sum(j["active"] for j in jobs.values())},
+            "warnings": ["An applications export cannot show whether a role is open, or roles with no applicants at all."]}
+
+
 ROUTINES = {"follow-up-queue": ("Follow-Up Queue", follow_up_queue),
             "scorecard-chaser": ("Scorecard Chaser", scorecard_chaser),
-            "offer-watch": ("Offer Watch", offer_watch)}
+            "offer-watch": ("Offer Watch", offer_watch),
+            "req-health": ("Req Health", req_health)}
 
 
 # ---------------------------------------------------------------- ledger and output
