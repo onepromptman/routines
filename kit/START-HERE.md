@@ -29,18 +29,20 @@ the workspace folder. If something is missing or blocked, name it and stop.
 
 ## What you get
 
-Run `python3 scripts/routines.py menu` to see the current list. Three routines ship in this
-package and read an export from your applicant tracking system (ATS):
+Run `python3 scripts/routines.py menu` to see what this copy holds. Three routines are built
+into the package and read an export from your applicant tracking system (ATS):
 
 - **Follow-Up Queue.** Who is waiting, on whom, and what to do about it today.
 - **Scorecard Chaser.** Which interview feedback is missing and which debriefs are at risk.
 - **Offer Watch.** Offers stuck, unanswered, about to expire, or accepted and gone quiet.
 
-Talent Alpha and Build Radar are on the menu too. They install from their own kit; the menu
-says where.
+Whole kits can be packaged beside them, unchanged, under `kits/`. The public build carries
+**Talent Alpha** and **Build Radar**. Each kit keeps its own setup and its own skills; the
+menu hands you to them. `python3 scripts/routines.py doctor` checks that every packaged file
+is present and unchanged.
 
 ## What it does not do
 
 It does not send messages, change your ATS, or decide who gets hired. It ranks follow-ups by
-fixed rules you set, and a person acts on each one. All three ATS routines have been tested on
-made-up data only.
+fixed rules you set, and a person acts on each one. The three ATS routines have been tested on
+made-up data only, and no packaged kit has been run from this package yet.

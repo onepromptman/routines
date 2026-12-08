@@ -23,9 +23,29 @@ By contributing you agree your contribution is licensed under the Apache License
 
 ## Add a routine to the menu
 
-1. Add an entry to `kit/catalog.json`. The menu prints from that file.
-2. If it ships in the package, add `kit/skills/<id>/SKILL.md` and register its rules in `ROUTINES`, `ROUTINE_INPUT`, `FIELDS` and `DEFAULTS` in `kit/scripts/routines.py`. If it installs from somewhere else, set `bundled` to false and give `install` and `guide`.
-3. Add made-up rows to `kit/fixtures/` and a test in `tests/test_routines.py` that names the decision each row should get.
-4. Run `python -m pytest -q tests` and `python tools/build_kit.py`.
+There are three ways in. Pick the first that fits.
 
-A routine must say what it could not judge instead of guessing, and must never send a message or change a system by itself.
+**A repository that is already a plugin.** Add a `ROUTINE.json` at its root and build with `--add`:
+
+```json
+{
+  "id": "my-kit",
+  "name": "My Kit",
+  "group": "Past applicants",
+  "one_line": "What it gives the reader, in one sentence.",
+  "decision": "The decision it helps with.",
+  "cadence": "Weekly",
+  "needs": ["What the user must have"],
+  "status": "What has and has not been tested.",
+  "kit": {"version": "1.0.0", "skills": {"setup": "my-kit-setup", "run": "my-kit"}, "include": ["skills", "agents"]},
+  "schedule": {"trigger": "schedule", "suggested": "Monday morning", "saved_message": "The message a schedule sends."}
+}
+```
+
+`python tools/build_kit.py --add ../my-kit`. Only files git tracks under `include` are copied. Nothing about the kit is written to this repository, so this also suits a kit that is not public. Set `schedule.trigger` to `folder` and name a `folder` for a routine that starts when a file lands.
+
+**A kit with a public release ZIP.** Add an entry to `kit/catalog.json` with the same fields, and a `kit.source` of `{"type": "release_zip", "url", "sha256", "inner"}`.
+
+**A new rule-based routine.** Add an entry to `kit/catalog.json`, `kit/skills/<id>/SKILL.md`, and its rules in `ROUTINES`, `ROUTINE_INPUT`, `FIELDS` and `DEFAULTS` in `kit/scripts/routines.py`. Add made-up rows to `kit/fixtures/` and a test that names the decision each row should get.
+
+Then run `python -m pytest -q tests` and build. The build stops if two skills share a name. A routine must say what it could not judge instead of guessing, and must never send a message or change a system by itself.

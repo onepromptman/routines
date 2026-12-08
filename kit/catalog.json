@@ -9,11 +9,14 @@
       "one_line": "Who is waiting, on whom, and what to do about it today.",
       "decision": "Nudge the candidate, chase the hiring manager, make your own move, or close out.",
       "cadence": "Weekday mornings",
-      "needs": ["An applications export from your ATS (CSV)"],
-      "inputs": ["applications"],
+      "needs": [
+        "An applications export from your ATS (CSV)"
+      ],
+      "inputs": [
+        "applications"
+      ],
       "status": "New. Tested on synthetic data only.",
-      "bundled": true,
-      "skill": "follow-up-queue"
+      "schedule_guide": "schedule/ats-follow-up.md"
     },
     {
       "id": "scorecard-chaser",
@@ -22,11 +25,14 @@
       "one_line": "Which interview feedback is missing, who owes it, and which debriefs are at risk.",
       "decision": "Chase an interviewer now, wait, or move the debrief.",
       "cadence": "Weekday mornings, or before debriefs",
-      "needs": ["An interviews export with scorecard submission times (CSV)"],
-      "inputs": ["interviews"],
+      "needs": [
+        "An interviews export with scorecard submission times (CSV)"
+      ],
+      "inputs": [
+        "interviews"
+      ],
       "status": "New. Tested on synthetic data only.",
-      "bundled": true,
-      "skill": "scorecard-chaser"
+      "schedule_guide": "schedule/ats-follow-up.md"
     },
     {
       "id": "offer-watch",
@@ -35,11 +41,14 @@
       "one_line": "Offers stuck in approval, sent without an answer, about to expire, or accepted and gone quiet.",
       "decision": "Chase the approver, call the candidate, or send a keep-warm note before the start date.",
       "cadence": "Weekday mornings",
-      "needs": ["An offers export from your ATS (CSV)"],
-      "inputs": ["offers"],
+      "needs": [
+        "An offers export from your ATS (CSV)"
+      ],
+      "inputs": [
+        "offers"
+      ],
       "status": "New. Tested on synthetic data only.",
-      "bundled": true,
-      "skill": "offer-watch"
+      "schedule_guide": "schedule/ats-follow-up.md"
     },
     {
       "id": "talent-alpha",
@@ -48,11 +57,28 @@
       "one_line": "A ranked card of companies with fresh layoff or funding news for a role you hire for.",
       "decision": "Which companies to source from first.",
       "cadence": "Daily",
-      "needs": ["Web search"],
-      "status": "Released in kit v0.2.0. Passed setup and one scheduled follow-up on Dot.",
-      "bundled": false,
-      "install": "schedule/setup-dot.py (Dot) or the talent-alpha plugin ZIP in the v0.2.0 kit (Claude)",
-      "guide": "schedule/chatgpt-dot.md"
+      "needs": [
+        "Web search"
+      ],
+      "status": "Kit v0.2.0 files, unchanged. Passed setup and one scheduled follow-up on Dot from its own installer; not yet run from this package.",
+      "kit": {
+        "version": "1.5.0",
+        "skills": {
+          "setup": "talent-alpha-setup",
+          "run": "talent-alpha"
+        },
+        "include": [
+          "skills",
+          "agents"
+        ],
+        "source": {
+          "type": "release_zip",
+          "url": "https://github.com/onepromptman/routines/releases/download/v0.2.0/OnePromptMan-kit.zip",
+          "sha256": "50e54e84f81cdf045b706c94f40476c9c10b2103d246fa48416415334a33e3a9",
+          "inner": "OnePromptMan kit/plugins/talent-alpha.zip"
+        }
+      },
+      "schedule_guide": "schedule/chatgpt-dot.md"
     },
     {
       "id": "build-radar",
@@ -61,11 +87,28 @@
       "one_line": "A short weekly briefing on what AI builders shipped, with one thing to try.",
       "decision": "What your team should try this week.",
       "cadence": "Weekly",
-      "needs": ["Access to the feeds you pick"],
-      "status": "Released in kit v0.2.0. Passed setup and one scheduled follow-up on Dot.",
-      "bundled": false,
-      "install": "schedule/setup-dot.py (Dot) or the build-radar plugin ZIP in the v0.2.0 kit (Claude)",
-      "guide": "schedule/chatgpt-dot.md"
+      "needs": [
+        "Access to the feeds you pick"
+      ],
+      "status": "Kit v0.2.0 files, unchanged. Passed setup and one scheduled follow-up on Dot from its own installer; not yet run from this package.",
+      "kit": {
+        "version": "2.0.0",
+        "skills": {
+          "setup": "build-radar-setup",
+          "run": "build-radar"
+        },
+        "include": [
+          "skills",
+          "agents"
+        ],
+        "source": {
+          "type": "release_zip",
+          "url": "https://github.com/onepromptman/routines/releases/download/v0.2.0/OnePromptMan-kit.zip",
+          "sha256": "50e54e84f81cdf045b706c94f40476c9c10b2103d246fa48416415334a33e3a9",
+          "inner": "OnePromptMan kit/plugins/build-radar.zip"
+        }
+      },
+      "schedule_guide": "schedule/chatgpt-dot.md"
     }
   ]
 }

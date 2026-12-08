@@ -19,10 +19,18 @@ Call it `R` below.
 Run `python3 R menu` and show its output as written. Do not add, drop or reword routines: the
 catalog is the source. Ask which ones the user wants, by number or name.
 
-- **In this package:** continue with step 2.
-- **Separate install:** say so, give the `install` and `guide` values from `python3 R menu --json`,
-  (paths in https://github.com/onepromptman/routines), and stop for that routine. Do not
-  improvise an install.
+Then run `python3 R menu --json` and read each chosen routine's `where`:
+
+- **`native`** (the ATS follow-up routines): continue with step 2.
+- **`kit`** (a whole kit packaged here): its own setup skill is in `setup_skill` and its run
+  skill in `run_skill`. Use that setup skill now; it asks its own questions and saves its own
+  profile. Run it once with the run skill, then come back to step 5 for the schedule plan.
+  Skip steps 2 to 4 for it.
+- **`not in this build`**: say this copy of the package does not hold it, and stop for that
+  routine. Do not improvise an install.
+
+If anything looks missing, run `python3 R doctor`. It checks every packaged kit file against
+the package's own record and names any that are missing or changed.
 
 ## 2. Offer the demo first
 
@@ -72,10 +80,20 @@ mapping or timings and run again before talking about a schedule.
 ## 5. Schedule plan
 
 Only after a first run the user accepts. Show the plan and wait for a yes before saving any
-schedule: which routines, what time, which time zone, where results go, and **how a fresh
-export reaches the inbox before each run**. A schedule without a fresh export repeats old news;
-the run flags an export older than two days. Follow `schedule/ats-follow-up.md` in the
-routines repository for the saved message on Dot or in Claude.
+schedule: which routines, what time, which time zone, and where results go. Take the saved
+message for each routine from one of these, in order:
+
+1. Its `schedule.saved_message` in `menu --json`, with `<absolute workspace path>` filled in.
+2. The page named in its `schedule_guide`, in https://github.com/onepromptman/routines.
+
+Two things to settle with the user before saving:
+
+- **ATS follow-up routines** need a fresh export in `inbox/` before each run. A schedule
+  without one repeats old news; the run flags an export older than two days.
+- **A routine whose `schedule.trigger` is `folder`** starts from files, not the clock. Its
+  schedule only checks the folder: `python3 R watch --root <workspace> --folder <folder>`
+  lists files not handled yet, and `--done <file>` records one. Agree where the files come
+  from and who drops them there.
 
 ## Rules
 

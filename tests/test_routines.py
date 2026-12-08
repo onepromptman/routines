@@ -35,19 +35,20 @@ def decisions(result):
     return {e["candidate"]: (e["tier"], e["decision"]) for e in result["items"]}
 
 
-def test_catalog_entries_are_complete_and_bundled_ones_have_a_skill():
+def test_catalog_entries_are_complete():
     catalog = json.loads((KIT / "catalog.json").read_text())
     ids = [r["id"] for r in catalog["routines"]]
     assert len(ids) == len(set(ids))
     for routine in catalog["routines"]:
-        for field in ("name", "group", "one_line", "decision", "cadence", "needs", "status", "bundled"):
+        for field in ("name", "group", "one_line", "decision", "cadence", "needs", "status"):
             assert routine.get(field) not in (None, "", []), (routine["id"], field)
-        if routine["bundled"]:
-            skill = KIT / "skills" / routine["skill"] / "SKILL.md"
-            assert skill.is_file(), skill
-            assert cli("run", "--help").stdout.count(routine["id"])
+        assert (REPO / routine["schedule_guide"]).is_file()
+        if "kit" in routine:
+            assert set(routine["kit"]["skills"]) == {"setup", "run"}
+            assert len(routine["kit"]["source"]["sha256"]) == 64
         else:
-            assert (REPO / routine["guide"]).is_file()
+            assert (KIT / "skills" / routine["id"] / "SKILL.md").is_file()
+            assert cli("run", "--help").stdout.count(routine["id"])
     assert catalog["kit_version"] == json.loads((KIT / ".claude-plugin/plugin.json").read_text())["version"]
 
 
@@ -55,6 +56,8 @@ def test_menu_lists_every_routine():
     out = cli("menu").stdout
     for name in ("Follow-Up Queue", "Scorecard Chaser", "Offer Watch", "Talent Alpha", "Build Radar"):
         assert name in out
+    # From a checkout nothing is packaged yet, and the menu says so.
+    assert "Talent Alpha (Daily, not in this build)" in out
 
 
 def test_inspect_suggests_the_mapping_and_lists_stages():
@@ -153,3 +156,105 @@ def test_init_keeps_an_existing_profile(demo):
     (demo / "routines-profile.json").write_text(json.dumps(profile))
     cli("init", "--root", demo, "--routines", "offer-watch")
     assert json.loads((demo / "routines-profile.json").read_text())["offer_watch"]["response_days"] == 9
+
+
+# ---------------------------------------------------------------- packaging whole kits
+
+def make_kit(tmp_path, kit_id="demo-kit", skill="demo-kit"):
+    repo = tmp_path / kit_id
+    (repo / "skills" / skill).mkdir(parents=True)
+    (repo / "skills" / f"{skill}-setup").mkdir()
+    (repo / "agents").mkdir()
+    (repo / "skills" / skill / "SKILL.md").write_text(f"---\nname: {skill}\ndescription: Run the demo kit.\n---\nBody.\n")
+    (repo / "skills" / f"{skill}-setup" / "SKILL.md").write_text(f"---\nname: {skill}-setup\ndescription: Set it up.\n---\nBody.\n")
+    (repo / "agents" / "critic.md").write_text("---\nname: critic\ntools: Read\n---\nRefute it.\n")
+    (repo / "private-notes.md").write_text("not part of the kit")
+    (repo / "skills" / skill / "untracked.txt").write_text("never committed")
+    (repo / "ROUTINE.json").write_text(json.dumps({
+        "id": kit_id, "name": "Demo Kit", "group": "Demo", "one_line": "A demo.", "decision": "None.",
+        "cadence": "Weekly", "needs": ["Nothing"], "status": "Test only.",
+        "kit": {"version": "0.0.1", "skills": {"setup": f"{skill}-setup", "run": skill}, "include": ["skills", "agents"]},
+        "schedule": {"trigger": "folder", "folder": "drop", "saved_message": "Check the folder."}}))
+    git = ["git", "-C", str(repo), "-c", "user.email=t@example.com", "-c", "user.name=t"]
+    subprocess.run(["git", "init", "-q", str(repo)], check=True)
+    subprocess.run(git + ["add", "ROUTINE.json", "agents", "private-notes.md",
+                          f"skills/{skill}/SKILL.md", f"skills/{skill}-setup/SKILL.md"], check=True)
+    subprocess.run(git + ["commit", "-q", "-m", "kit"], check=True)
+    return repo
+
+
+def build_kit(tmp_path, *repos, ok=True):
+    out = tmp_path / "out.zip"
+    args = [sys.executable, str(REPO / "tools/build_kit.py"), "--skip-release", "--out", str(out)]
+    for repo in repos:
+        args += ["--add", str(repo)]
+    done = subprocess.run(args, capture_output=True, text=True)
+    assert (done.returncode == 0) == ok, done.stderr or done.stdout
+    return out, done
+
+
+def unzip(archive, tmp_path):
+    import zipfile
+    target = tmp_path / "unzipped"
+    with zipfile.ZipFile(archive) as z:
+        z.extractall(target)
+    return target
+
+
+def test_a_repository_with_a_manifest_is_packaged_whole(tmp_path):
+    archive, _ = build_kit(tmp_path, make_kit(tmp_path))
+    pkg = unzip(archive, tmp_path)
+    script = pkg / "scripts" / "routines.py"
+    # The kit's own files are unchanged and only tracked, included files came along.
+    assert (pkg / "kits/demo-kit/skills/demo-kit/SKILL.md").read_text().endswith("Body.\n")
+    assert not (pkg / "kits/demo-kit/private-notes.md").exists()
+    assert not (pkg / "kits/demo-kit/skills/demo-kit/untracked.txt").exists()
+    # One thin skill per kit skill, pointing into the kit, with the original description.
+    thin = (pkg / "skills/demo-kit/SKILL.md").read_text()
+    assert "description: Run the demo kit." in thin and "kits/demo-kit" in thin
+    assert "onepromptman-routines:demo-kit-critic" in thin
+    assert "name: demo-kit-critic" in (pkg / "agents/demo-kit-critic.md").read_text()
+    menu = json.loads(subprocess.run([sys.executable, str(script), "menu", "--json"],
+                                     capture_output=True, text=True, check=True).stdout)
+    entry = next(r for r in menu["routines"] if r["id"] == "demo-kit")
+    assert entry["where"] == "kit" and entry["setup_skill"] == "demo-kit-setup"
+    assert len(entry["kit"]["source"]["commit"]) == 40
+    # Release kits were skipped, so the menu says so instead of pretending.
+    assert next(r for r in menu["routines"] if r["id"] == "talent-alpha")["where"] == "not in this build"
+    # doctor passes, then names a changed file.
+    assert subprocess.run([sys.executable, str(script), "doctor"]).returncode == 0
+    (pkg / "kits/demo-kit/agents/critic.md").write_text("tampered")
+    broken = subprocess.run([sys.executable, str(script), "doctor"], capture_output=True, text=True)
+    assert broken.returncode == 1 and "kits/demo-kit/agents/critic.md" in broken.stdout
+
+
+def test_the_build_is_repeatable(tmp_path):
+    repo = make_kit(tmp_path)
+    first, _ = build_kit(tmp_path, repo)
+    data = first.read_bytes()
+    second, _ = build_kit(tmp_path, repo)
+    assert second.read_bytes() == data
+
+
+def test_the_build_stops_on_a_name_clash_or_a_missing_manifest(tmp_path):
+    clash = make_kit(tmp_path, kit_id="clash-kit", skill="offer-watch")
+    _, done = build_kit(tmp_path, clash, ok=False)
+    assert "Two skills are named `offer-watch`" in done.stderr
+    empty = tmp_path / "empty"
+    empty.mkdir()
+    _, done = build_kit(tmp_path, empty, ok=False)
+    assert "no ROUTINE.json" in done.stderr
+
+
+def test_folder_trigger_lists_new_files_once(tmp_path):
+    (tmp_path / "drop").mkdir()
+    (tmp_path / "drop" / "a.txt").write_text("first")
+    watch = lambda *extra: json.loads(cli("watch", "--root", tmp_path, "--folder", "drop", *extra).stdout)
+    assert watch()["new"] == ["a.txt"]
+    assert watch("--done", "a.txt", "--result", "out/a.md") == {"folder": str(tmp_path / "drop"), "new": [], "handled": 1}
+    (tmp_path / "drop" / "a-copy.txt").write_text("first")   # same contents: not new
+    (tmp_path / "drop" / "b.txt").write_text("second")
+    assert watch()["new"] == ["b.txt"]
+    (tmp_path / "drop" / "a.txt").write_text("first, edited")  # edited: new again
+    assert watch()["new"] == ["a.txt", "b.txt"]
+    cli("watch", "--root", tmp_path, "--folder", "drop", "--done", "missing.txt", ok=False)

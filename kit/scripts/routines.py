@@ -6,6 +6,8 @@ judgment: the same export and profile always give the same list. Nothing here
 contacts anyone or writes to an ATS.
 
   routines.py menu
+  routines.py doctor
+  routines.py watch   --root W --folder screen-notes [--done FILE --result PATH]
   routines.py init    --root W --routines follow-up-queue,offer-watch [--demo]
   routines.py inspect --file export.csv
   routines.py check   --root W
@@ -491,8 +493,23 @@ def to_html(title, result):
 
 # ---------------------------------------------------------------- commands
 
-def cmd_menu(args):
+def load_catalog():
+    """The catalog, with `where` worked out from what this copy of the package holds."""
     catalog = load_json(KIT / "catalog.json")
+    for routine in catalog["routines"]:
+        kit = routine.get("kit")
+        if routine["id"] in ROUTINES:
+            routine["where"], routine["setup_skill"], routine["run_skill"] = "native", "routines", routine["id"]
+        elif kit and (KIT / "kits" / routine["id"]).is_dir():
+            routine["where"] = "kit"
+            routine["setup_skill"], routine["run_skill"] = kit["skills"]["setup"], kit["skills"]["run"]
+        else:
+            routine["where"] = "not in this build"
+    return catalog
+
+
+def cmd_menu(args):
+    catalog = load_catalog()
     if args.json:
         print(json.dumps(catalog, indent=2))
         return
@@ -502,11 +519,50 @@ def cmd_menu(args):
         if r["group"] != group:
             group = r["group"]
             print(f"{group.upper()}")
-        where = "in this package" if r["bundled"] else "separate install"
+        where = "not in this build" if r["where"] == "not in this build" else "in this package"
         print(f"  {number}. {r['name']} ({r['cadence']}, {where})\n     {r['one_line']}\n"
               f"     Helps you decide: {r['decision']}\n     Needs: {'; '.join(r['needs'])}\n"
               f"     Status: {r['status']}\n")
     print("Pick one or more by number or name. Setup asks a few questions, then runs once before any schedule.")
+
+
+def sha256(path):
+    import hashlib
+    return hashlib.sha256(Path(path).read_bytes()).hexdigest()
+
+
+def cmd_doctor(args):
+    """Check that every packaged kit is whole and unchanged since the package was built."""
+    lock = load_json(KIT / "kit-lock.json", {"kits": {}})
+    report, ok = {"python": sys.version.split()[0], "native": sorted(ROUTINES), "kits": {}}, True
+    for kit_id, kit in lock["kits"].items():
+        bad = [f for f, digest in kit["files"].items()
+               if not (KIT / f).is_file() or sha256(KIT / f) != digest]
+        report["kits"][kit_id] = {"version": kit.get("version"), "files": len(kit["files"]),
+                                  "missing_or_changed": bad}
+        ok = ok and not bad
+    print(json.dumps(report, indent=2))
+    if not ok:
+        raise SystemExit(1)
+
+
+def cmd_watch(args):
+    """A folder as a trigger: list files not handled yet, or record one as handled."""
+    root = Path(args.root).expanduser().resolve()
+    folder = root / args.folder
+    folder.mkdir(parents=True, exist_ok=True)
+    path = root / "state" / f"watch-{re.sub(r'[^a-z0-9]+', '-', args.folder.lower()).strip('-')}.json"
+    seen = load_json(path, {"handled": {}})
+    if args.done:
+        target = folder / args.done
+        if not target.is_file():
+            raise Stop(f"No file {args.done} in {folder}.")
+        seen["handled"][sha256(target)] = {"file": args.done, "at": datetime.now().isoformat(timespec="minutes"),
+                                           "result": args.result or ""}
+        save_json(path, seen)
+    files = sorted(f for f in folder.iterdir() if f.is_file() and not f.name.startswith("."))
+    new = [f.name for f in files if sha256(f) not in seen["handled"]]
+    print(json.dumps({"folder": str(folder), "new": new, "handled": len(files) - len(new)}, indent=2))
 
 
 def cmd_init(args):
@@ -514,7 +570,8 @@ def cmd_init(args):
     chosen = [r.strip() for r in args.routines.split(",") if r.strip()]
     bad = [r for r in chosen if r not in ROUTINES]
     if bad:
-        raise Stop(f"Not in this package: {', '.join(bad)}. Bundled: {', '.join(ROUTINES)}.")
+        raise Stop(f"`init` sets up the ATS follow-up routines only ({', '.join(ROUTINES)}). "
+                   f"For {', '.join(bad)}, use that kit's own setup skill from the menu.")
     for folder in ("inbox", "runs", "state"):
         (root / folder).mkdir(parents=True, exist_ok=True)
     path = root / PROFILE
@@ -629,6 +686,10 @@ def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     sub = parser.add_subparsers(dest="command", required=True)
     p = sub.add_parser("menu"); p.add_argument("--json", action="store_true"); p.set_defaults(func=cmd_menu)
+    p = sub.add_parser("doctor"); p.set_defaults(func=cmd_doctor)
+    p = sub.add_parser("watch"); p.add_argument("--root", required=True)
+    p.add_argument("--folder", required=True); p.add_argument("--done"); p.add_argument("--result")
+    p.set_defaults(func=cmd_watch)
     p = sub.add_parser("init"); p.add_argument("--root", required=True)
     p.add_argument("--routines", required=True); p.add_argument("--demo", action="store_true")
     p.set_defaults(func=cmd_init)

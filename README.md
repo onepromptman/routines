@@ -48,7 +48,9 @@ Three routines ship in it. Each reads an export from your applicant tracking sys
 
 The ranking comes from fixed rules and the timings you set, so the same export gives the same list. It remembers what it already showed you, and items leave the list when the next export shows they moved on. Nothing is sent and nothing in your ATS is changed.
 
-The package is not on the Releases page yet. To build it, run `python tools/build_kit.py`. The [schedule guide](schedule/ats-follow-up.md) covers the one thing a schedule needs: a fresh export before each run.
+Whole kits ride in the same package, unchanged. `python tools/build_kit.py` builds it with Talent Alpha and Build Radar from the v0.2.0 kit, checked against its SHA-256. No kit has been run from this package yet; their own installers still work as before.
+
+The package is not on the Releases page yet. The [schedule guide](schedule/ats-follow-up.md) covers the one thing an ATS schedule needs, a fresh export before each run, and the [folder trigger](schedule/folder-trigger.md) covers routines that start when a file lands.
 
 ## Why these exist
 

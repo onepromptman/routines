@@ -25,10 +25,14 @@ The sourcing-platform handoff ships with the next Talent Alpha kit.
 - `kit/`: one package with a menu. `show the routines menu` lists every routine from `kit/catalog.json` and walks through setup, a first run and a schedule plan.
 - Three ATS follow-up routines, tested on made-up data only: Follow-Up Queue, Scorecard Chaser and Offer Watch. One standard-library script applies fixed rules to an ATS export and keeps a history between runs.
 - `schedule/ats-follow-up.md`, `tools/build_kit.py`, tests and a CI check.
+- Whole kits in the package. `tools/build_kit.py` unpacks each kit unchanged under `kits/<id>/`, writes one thin skill per kit skill that points into it, copies its agents as `<id>-<agent>`, and records every file's SHA-256 in `kit-lock.json`. `routines.py doctor` checks them.
+- Talent Alpha 1.5.0 and Build Radar 2.0.0 are packaged from the v0.2.0 release ZIP. Not yet run from this package.
+- `--add <repository>` packages any repository that has a `ROUTINE.json` at its root, without writing anything about it to this repository.
+- A folder trigger: `routines.py watch` lists files not handled yet, for routines that start from an event. See `schedule/folder-trigger.md`.
 
 ### Unchanged
 
-- Talent Alpha and Build Radar still install from the v0.2.0 kit and `schedule/setup-dot.py`. The menu lists them and points there.
+- The v0.2.0 kit and `schedule/setup-dot.py` still work as before.
 
 ## [0.2.0] - 2026-11-11
 
